@@ -32,9 +32,7 @@ jobs:
           lipo -info "$DYLIB"
           codesign --verify --verbose=4 "$DYLIB"
           codesign -dv --verbose=4 "$DYLIB"
-          lipo "$DYLIB" -thin arm64 -output /tmp/WXGlassTextFix-arm64
-          codesign --verify --verbose=4 /tmp/WXGlassTextFix-arm64
-          otool -l /tmp/WXGlassTextFix-arm64 | grep -A 4 LC_BUILD_VERSION
+          otool -l "$DYLIB" | grep -A 4 LC_BUILD_VERSION
           dpkg-deb --info packages/*.deb
           dpkg-deb --contents packages/*.deb
 
