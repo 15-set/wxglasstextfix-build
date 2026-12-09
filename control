@@ -1,0 +1,9 @@
+Package: com.king.wxglasstextfix
+Name: 微信液态玻璃字体修复
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: 让液态玻璃插件的长按菜单与加号面板默认使用黑色字体，其余界面保持原样；独立补丁，可单独卸载，不影响原插件。
+Maintainer: King
+Author: King
+Section: Tweaks
+Depends: firmware (>= 15.0), ellekit
