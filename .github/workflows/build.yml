@@ -10,23 +10,45 @@ jobs:
     env:
       THEOS: /Users/runner/theos
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install Theos and packaging tools
+      - name: 准备工具链
         run: |
+          set -e
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: 安装依赖
+        run: |
+          set -e
           export HOMEBREW_NO_AUTO_UPDATE=1
           export HOMEBREW_NO_INSTALL_CLEANUP=1
-          brew install ldid dpkg
-          git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
+          export HOMEBREW_NO_ANALYTICS=1
+          for tool in ldid xz dpkg-deb; do
+            if ! command -v "$tool" >/dev/null 2>&1; then
+              case "$tool" in
+                dpkg-deb) timeout 300 brew install dpkg ;;
+                *) timeout 300 brew install "$tool" ;;
+              esac
+            fi
+          done
+          command -v ldid; command -v xz; command -v dpkg-deb
 
-      - name: Build rootless package
+      - name: 安装 theos
         run: |
+          set -e
+          rm -rf "$HOME/theos"
+          timeout 420 git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          test -e "$HOME/theos/bin/dm.pl" && echo "dm.pl 就位"
+
+      - name: 编译打包
+        run: |
+          set -e
           export PATH="/usr/local/bin:$PATH"
-          make clean
+          make clean || true
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
 
-      - name: Verify architectures, signatures, and package
+      - name: 校验
         run: |
           set -euo pipefail
           DYLIB="$(find .theos/obj -name WXTransferFont.dylib -type f | head -n 1)"
@@ -38,7 +60,7 @@ jobs:
           dpkg-deb --info packages/*.deb
           dpkg-deb --contents packages/*.deb
 
-      - name: Upload deb
+      - name: 上传 deb
         uses: actions/upload-artifact@v4
         with:
           name: WXTransferFont-1.0.0-rootless
