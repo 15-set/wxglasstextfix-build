@@ -1,8 +1,8 @@
-Package: com.king.wxglasstextfix
-Name: 微信液态玻璃字体修复
+Package: com.king.wxtransferfont
+Name: 微信转账字体黑色
 Version: 1.0.0
 Architecture: iphoneos-arm64
-Description: 让液态玻璃插件的长按菜单与加号面板默认使用黑色字体，其余界面保持原样；独立补丁，可单独卸载，不影响原插件。
+Description: 把微信转账气泡的白色文字改成黑色，浅绿底下看得清；只注入微信，其余界面保持原样。
 Maintainer: King
 Author: King
 Section: Tweaks
