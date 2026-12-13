@@ -27,8 +27,8 @@ jobs:
           for tool in ldid xz dpkg-deb; do
             if ! command -v "$tool" >/dev/null 2>&1; then
               case "$tool" in
-                dpkg-deb) timeout 300 brew install dpkg ;;
-                *) timeout 300 brew install "$tool" ;;
+                dpkg-deb) brew install dpkg ;;
+                *) brew install "$tool" ;;
               esac
             fi
           done
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -e
           rm -rf "$HOME/theos"
-          timeout 420 git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
           test -e "$HOME/theos/bin/dm.pl" && echo "dm.pl 就位"
 
       - name: 编译打包
