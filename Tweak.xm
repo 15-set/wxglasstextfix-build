@@ -12,9 +12,6 @@
 // 3) hook UILabel setTextColor: 拦截后续被重置为白色的情况，保证不被盖回去。
 // 普通深绿聊天气泡背景暗，不会命中，保持原样。
 
-static const void *kWXTFContainerScanKey = &kWXTFContainerScanKey;
-static const void *kWXTFInTransferKey = &kWXTFInTransferKey;
-
 #pragma mark - 颜色工具
 
 static CGFloat WXTFLum(UIColor *color, UITraitCollection *tc) {
@@ -114,25 +111,17 @@ static UIView *WXTFFindLightContainer(UIView *from, UITraitCollection *tc) {
     return nil;
 }
 
-// 判断容器子树是否含转账关键词（带缓存，避免重复遍历）
+// 判断容器子树是否含转账关键词（实时判断，避免文字异步填入后缓存陈旧漏改）
 static BOOL WXTFContainerHasKeyword(UIView *container) {
     if (!container) return NO;
-    NSNumber *cached = objc_getAssociatedObject(container, kWXTFContainerScanKey);
-    if (cached) return cached.boolValue;
-    BOOL has = (WXTFFindKeywordView(container, 0) != nil);
-    objc_setAssociatedObject(container, kWXTFContainerScanKey, @(has), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    return has;
+    return WXTFFindKeywordView(container, 0) != nil;
 }
 
-// 判断 label 是否位于「转账浅色容器」内
+// 判断 label 是否位于「转账浅色容器」内（实时判断，确保插件反复把文字重置为白色也能拦住）
 static BOOL WXTFInTransferContainer(UILabel *label) {
     if (!label) return NO;
-    NSNumber *cached = objc_getAssociatedObject(label, kWXTFInTransferKey);
-    if (cached) return cached.boolValue;
     UIView *container = WXTFFindLightContainer(label, label.traitCollection);
-    BOOL in = container && WXTFContainerHasKeyword(container);
-    objc_setAssociatedObject(label, kWXTFInTransferKey, @(in), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    return in;
+    return container && WXTFContainerHasKeyword(container);
 }
 
 #pragma mark - 改色
