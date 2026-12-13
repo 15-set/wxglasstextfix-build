@@ -11,9 +11,9 @@ TARGET_CODESIGN_FLAGS = --force --sign - --timestamp=none
 
 include $(THEOS)/makefiles/common.mk
 
-TWEAK_NAME = WXGlassTextFix
-WXGlassTextFix_FILES = Tweak.xm
-WXGlassTextFix_FRAMEWORKS = UIKit Foundation
-WXGlassTextFix_CFLAGS = -fobjc-arc
+TWEAK_NAME = WXTransferFont
+WXTransferFont_FILES = Tweak.xm
+WXTransferFont_FRAMEWORKS = UIKit Foundation QuartzCore
+WXTransferFont_CFLAGS = -fobjc-arc
 
 include $(THEOS)/makefiles/tweak.mk
