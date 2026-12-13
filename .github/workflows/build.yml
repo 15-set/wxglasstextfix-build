@@ -15,8 +15,10 @@ jobs:
 
       - name: Install Theos and packaging tools
         run: |
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          export HOMEBREW_NO_INSTALL_CLEANUP=1
           brew install ldid dpkg
-          git clone --recursive https://github.com/theos/theos.git "$THEOS"
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
 
       - name: Build rootless package
         run: |
