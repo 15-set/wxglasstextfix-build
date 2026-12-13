@@ -1,4 +1,4 @@
-name: Build WXGlassTextFix
+name: Build WXTransferFont
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       - name: Verify architectures, signatures, and package
         run: |
           set -euo pipefail
-          DYLIB="$(find .theos/obj -name WXGlassTextFix.dylib -type f | head -n 1)"
+          DYLIB="$(find .theos/obj -name WXTransferFont.dylib -type f | head -n 1)"
           test -n "$DYLIB"
           lipo -info "$DYLIB"
           codesign --verify --verbose=4 "$DYLIB"
@@ -39,6 +39,6 @@ jobs:
       - name: Upload deb
         uses: actions/upload-artifact@v4
         with:
-          name: WXGlassTextFix-1.0.0-rootless
+          name: WXTransferFont-1.0.0-rootless
           path: packages/*.deb
           if-no-files-found: error
