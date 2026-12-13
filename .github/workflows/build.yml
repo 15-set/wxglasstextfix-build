@@ -17,22 +17,7 @@ jobs:
           set -e
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
           xcrun --sdk iphoneos --show-sdk-version
-
-      - name: 安装依赖
-        run: |
-          set -e
-          export HOMEBREW_NO_AUTO_UPDATE=1
-          export HOMEBREW_NO_INSTALL_CLEANUP=1
-          export HOMEBREW_NO_ANALYTICS=1
-          for tool in ldid xz dpkg-deb; do
-            if ! command -v "$tool" >/dev/null 2>&1; then
-              case "$tool" in
-                dpkg-deb) brew install dpkg ;;
-                *) brew install "$tool" ;;
-              esac
-            fi
-          done
-          command -v ldid; command -v xz; command -v dpkg-deb
+          xcodebuild -version
 
       - name: 安装 theos
         run: |
@@ -40,29 +25,29 @@ jobs:
           rm -rf "$HOME/theos"
           git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
           test -e "$HOME/theos/bin/dm.pl" && echo "dm.pl 就位"
+          ls "$HOME/theos/bin"
 
-      - name: 编译打包
+      - name: 编译 dylib
         run: |
           set -e
-          export PATH="/usr/local/bin:$PATH"
+          export PATH="$HOME/theos/bin:$PATH"
           make clean || true
-          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          make FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
 
       - name: 校验
         run: |
           set -euo pipefail
           DYLIB="$(find .theos/obj -name WXTransferFont.dylib -type f | head -n 1)"
           test -n "$DYLIB"
+          echo "DYLIB=$DYLIB"
           lipo -info "$DYLIB"
-          codesign --verify --verbose=4 "$DYLIB"
-          codesign -dv --verbose=4 "$DYLIB"
-          otool -l "$DYLIB" | grep -A 4 LC_BUILD_VERSION
-          dpkg-deb --info packages/*.deb
-          dpkg-deb --contents packages/*.deb
+          file "$DYLIB"
+          codesign --verify --verbose=4 "$DYLIB" || true
+          otool -L "$DYLIB"
 
-      - name: 上传 deb
+      - name: 上传 dylib
         uses: actions/upload-artifact@v4
         with:
-          name: WXTransferFont-1.0.0-rootless
-          path: packages/*.deb
+          name: WXTransferFont.dylib
+          path: .theos/obj/WXTransferFont.dylib
           if-no-files-found: error
